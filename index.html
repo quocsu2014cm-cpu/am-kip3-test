@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AM Nhóm 3 - Ghi nhận bất thường (Bản thử nghiệm)</title>
+
+  <!-- PHẦN 1: GIAO DIỆN (CSS) -->
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f7f5;
+      margin: 0;
+      padding: 20px;
+      color: #333;
+    }
+    .container {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    .header {
+      background-color: #2e6b4f; /* Xanh lá Đạm Cà Mau */
+      color: white;
+      padding: 16px 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+    .header h2 { margin: 0 0 5px 0; }
+    .header p { margin: 0; font-size: 14px; opacity: 0.9; }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      font-weight: bold;
+      margin-top: 12px;
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      box-sizing: border-box;
+      font-size: 14px;
+    }
+    .btn-save {
+      background-color: #c82333;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 16px;
+    }
+    .btn-save:hover { background-color: #a71d2a; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      text-align: left;
+    }
+    th {
+      background-color: #e9f2ed;
+      color: #1f4d37;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PHẦN 2: NỘI DUNG KHUNG WEB (HTML) -->
+  <div class="container">
+    <div class="header">
+      <h2>GHI NHẬN BẤT THƯỜNG AM - KÍP 3</h2>
+      <p>Dự án thử nghiệm đơn giản | Xưởng Urea</p>
+    </div>
+
+    <!-- Form nhập liệu -->
+    <div class="card">
+      <h3 style="margin-top:0; color:#c82333;">+ Thêm sự cố mới</h3>
+      
+      <form id="form-am">
+        <label>Tên / Mã thiết bị *</label>
+        <input type="text" id="thiet-bi" placeholder="Ví dụ: B07602, P-101A..." required>
+
+        <label>Người ghi nhận *</label>
+        <input type="text" id="nguoi-ghi" placeholder="Ví dụ: Tạ Ngọc Định" required>
+
+        <label>Phân loại thẻ</label>
+        <select id="loai-the">
+          <option value="Trắng (AM - Vận hành)">Thẻ Trắng (AM - Vận hành)</option>
+          <option value="Đỏ (PM - Bảo dưỡng)">Thẻ Đỏ (PM - Bảo dưỡng)</option>
+          <option value="Vàng (An toàn)">Thẻ Vàng (An toàn)</option>
+        </select>
+
+        <label>Nội dung bất thường *</label>
+        <textarea id="noi-dung" rows="3" placeholder="Mô tả tình trạng thiết bị..." required></textarea>
+
+        <button type="submit" class="btn-save">Lưu Báo Cáo</button>
+      </form>
+    </div>
+
+    <!-- Bảng hiển thị danh sách -->
+    <div class="card">
+      <h3 style="margin-top:0;">Danh sách đã lưu (<span id="tong-so">0</span> thẻ)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Thiết bị</th>
+            <th>Người ghi</th>
+            <th>Loại thẻ</th>
+            <th>Nội dung</th>
+          </tr>
+        </thead>
+        <tbody id="danh-sach">
+          <!-- Dữ liệu sẽ tự động hiện ở đây bằng JavaScript -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PHẦN 3: XỬ LÝ DỮ LIỆU & LƯU TRỮ (JAVASCRIPT) -->
+  <script>
+    // 1. Lấy dữ liệu cũ từ bộ nhớ trình duyệt (nếu có)
+    let danhSachThe = JSON.parse(localStorage.getItem("du_lieu_am")) || [];
+
+    // 2. Hàm hiển thị danh sách ra bảng HTML
+    function hienThiDanhSach() {
+      const tbody = document.getElementById("danh-sach");
+      const tongSo = document.getElementById("tong-so");
+      
+      tbody.innerHTML = ""; // Xóa cũ để vẽ lại mới
+      tongSo.innerText = danhSachThe.length;
+
+      danhSachThe.forEach(function(item) {
+        const row = `<tr>
+          <td><b>${item.thietBi}</b></td>
+          <td>${item.nguoiGhi}</td>
+          <td>${item.loaiThe}</td>
+          <td>${item.noiDung}</td>
+        </tr>`;
+        tbody.innerHTML += row;
+      });
+    }
+
+    // 3. Lắng nghe sự kiện khi anh bấm nút "Lưu Báo Cáo"
+    document.getElementById("form-am").addEventListener("submit", function(e) {
+      e.preventDefault(); // Ngăn trang web tự tải lại
+
+      // Lấy chữ anh vừa gõ vào các ô
+      const theMoi = {
+        thietBi: document.getElementById("thiet-bi").value,
+        nguoiGhi: document.getElementById("nguoi-ghi").value,
+        loaiThe: document.getElementById("loai-the").value,
+        noiDung: document.getElementById("noi-dung").value
+      };
+
+      // Thêm vào mảng danh sách
+      danhSachThe.push(theMoi);
+
+      // Lưu vào bộ nhớ trình duyệt (F5 không bị mất)
+      localStorage.setItem("du_lieu_am", JSON.stringify(danhSachThe));
+
+      // Cập nhật lại bảng và xóa trắng ô nhập liệu
+      hienThiDanhSach();
+      document.getElementById("form-am").reset();
+    });
+
+    // Chạy hàm hiển thị ngay khi vừa mở trang
+    hienThiDanhSach();
+  </script>
+
+</body>
+</html>
